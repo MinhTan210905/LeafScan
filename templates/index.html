@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeafScan — Premium Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #090e0b;
+    --surface: rgba(255, 255, 255, 0.02);
+    --surface-hover: rgba(255, 255, 255, 0.04);
+    --surface-solid: #111a14;
+    --border: rgba(255, 255, 255, 0.06);
+    --border-light: rgba(255, 255, 255, 0.1);
+    --primary: #10b981;
+    --primary-glow: rgba(16, 185, 129, 0.25);
+    --primary-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+    --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  /* Ambient Background Glows */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  body::before {
+    top: -10%;
+    left: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);
+  }
+
+  body::after {
+    bottom: -10%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(52,211,153,0.1) 0%, transparent 70%);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .logo-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-gradient);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 24px var(--primary-glow);
+  }
+
+  header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to right, #f8fafc, #94a3b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    color: #34d399;
+    margin-top: 24px;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #10b981;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.8); opacity: 0.5; }
+  }
+
+  /* Glass Card utility */
+  .glass-card {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-glass);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  /* Upload Zone */
+  .upload-zone {
+    border: 2px dashed var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 64px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 32px;
+    background: rgba(255, 255, 255, 0.01);
+  }
+
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--primary-glow) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.05);
+  }
+
+  .upload-zone:hover::before, .upload-zone.dragover::before {
+    opacity: 1;
+  }
+
+  .upload-icon-large {
+    position: relative;
+    z-index: 1;
+    font-size: 3.5rem;
+    margin-bottom: 24px;
+    display: inline-block;
+    filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.3));
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .upload-zone:hover .upload-icon-large {
+    transform: translateY(-8px) scale(1.05);
+  }
+
+  .upload-zone h3 {
+    position: relative;
+    z-index: 1;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .upload-zone p {
+    position: relative;
+    z-index: 1;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: 0 4px 16px var(--primary-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--primary-glow);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+  }
+
+  .btn-outline:hover {
+    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  #fileInput { display: none; }
+
+  /* Preview Section */
+  #previewSection {
+    display: none;
+    margin-bottom: 32px;
+  }
+
+  .preview-flex {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  #previewImg {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .preview-info { flex: 1; }
+  .preview-info h4 { font-family: 'Outfit', sans-serif; font-size: 1.125rem; font-weight: 500; margin-bottom: 4px; }
+  .preview-info p { font-size: 0.875rem; color: var(--text-secondary); }
+
+  .btn-analyze-large {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.125rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 40px;
+    display: none;
+  }
+
+  .btn-analyze-large.loading {
+    opacity: 0.8;
+    cursor: wait;
+    animation: pulseGlow 2s infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 16px var(--primary-glow); }
+    50% { box-shadow: 0 0 32px rgba(16, 185, 129, 0.6); }
+  }
+
+  /* Results Section */
+  #resultsSection { display: none; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .result-box h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .result-box h3::before {
+    content: '';
+    width: 4px;
+    height: 16px;
+    background: var(--primary);
+    border-radius: 4px;
+  }
+
+  /* Main Prediction */
+  .pred-main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .pred-icon-wrap {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+  }
+
+  .pred-details h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .pred-details p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+  }
+
+  .confidence-wrap { margin-top: 24px; }
+  
+  .conf-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+  }
+
+  .conf-header strong {
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.125rem;
+  }
+
+  .conf-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 100px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .conf-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    width: 0%;
+    border-radius: 100px;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 12px var(--primary-glow);
+  }
+
+  /* Top Predictions List */
+  .top-preds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pred-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .pred-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border);
+  }
+
+  .pred-name { flex: 1; font-weight: 500; font-size: 0.9375rem; }
+  .pred-pct { width: 48px; text-align: right; color: var(--text-secondary); font-family: 'Outfit', sans-serif; font-size: 0.875rem; }
+  
+  .pred-bar-wrap { flex: 2; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 100px; overflow: hidden; }
+  .pred-bar-fill { height: 100%; background: #64748b; border-radius: 100px; transition: width 1s ease; }
+  
+  .pred-item.top-rank {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%);
+    border-color: rgba(16, 185, 129, 0.2);
+  }
+  .pred-item.top-rank .pred-bar-fill { background: var(--primary); box-shadow: 0 0 8px var(--primary-glow); }
+  .pred-item.top-rank .pred-pct { color: var(--primary); font-weight: 600; }
+
+  /* Images Display */
+  .images-flex {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  
+  .img-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .img-box span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .img-box img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+  }
+
+  /* Overlay */
+  #loadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 14, 11, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  #loadingOverlay.show { display: flex; }
+
+  .loader-spinner {
+    width: 64px;
+    height: 64px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .loader-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .loader-sub {
+    font-size: 0.875rem;
+    color: var(--primary);
+    font-family: monospace;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .error-box {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 32px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 80px;
+    padding: 32px 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 768px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .images-flex { flex-direction: column; }
+    header h1 { font-size: 2.25rem; }
+    .glass-card { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Analyzing Image...</div>
+  <div class="loader-sub">running inference engine</div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="logo-box">
+      <div class="logo-icon">🌿</div>
+      <h1>LeafScan Pro</h1>
+    </div>
+    <p>AI-Powered Plant Disease Diagnostics</p>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      System Online & Ready
+    </div>
+  </header>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- UPLOAD ZONE -->
+  <div class="glass-card" style="padding: 8px;">
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon-large">📸</div>
+      <h3>Drop your leaf image here</h3>
+      <p>Supports High-Res JPG, PNG (Max 16MB)</p>
+      <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+        Browse Files
+      </button>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg">
+    </div>
+  </div>
+
+  <div style="margin-bottom: 32px;"></div>
+
+  <!-- PREVIEW -->
+  <div id="previewSection" class="glass-card">
+    <div class="preview-flex">
+      <img id="previewImg" src="" alt="Preview">
+      <div class="preview-info">
+        <h4 id="previewName">image.jpg</h4>
+        <p id="previewSize">2.4 MB</p>
+      </div>
+      <button class="btn btn-outline" onclick="clearAll()">Discard</button>
+    </div>
+  </div>
+
+  <!-- ANALYZE BUTTON -->
+  <button class="btn btn-primary btn-analyze-large" id="btnAnalyze" onclick="analyze()">
+    Start Diagnostics
+  </button>
+
+  <!-- RESULTS -->
+  <div id="resultsSection">
+    
+    <div class="glass-card result-box" style="margin-bottom: 24px;">
+      <h3>Diagnostic Results</h3>
+      
+      <div class="pred-main">
+        <div class="pred-icon-wrap" id="predIcon">🌿</div>
+        <div class="pred-details">
+          <h2 id="predClass">Healthy</h2>
+          <p id="predAdvice">No immediate action required.</p>
+        </div>
+      </div>
+
+      <div class="confidence-wrap">
+        <div class="conf-header">
+          <span>Confidence Score</span>
+          <strong id="confPct">0%</strong>
+        </div>
+        <div class="conf-bar">
+          <div class="conf-fill" id="confFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="glass-card result-box">
+        <h3>Analysis Detail</h3>
+        <div class="top-preds-list" id="topPredsList"></div>
+      </div>
+
+      <div class="glass-card result-box">
+        <h3>Vision Processing</h3>
+        <div class="images-flex">
+          <div class="img-box">
+            <span>Input</span>
+            <img id="imgOriginal" src="" alt="Original">
+          </div>
+          <div class="img-box">
+            <span>Filtered</span>
+            <img id="imgPreprocessed" src="" alt="Preprocessed">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    LeafScan Pro Engine © 2026. Premium Dark UI.
+  </footer>
+</div>
+
+<script>
+  let selectedFile = null;
+
+  const zone = document.getElementById('uploadZone');
+
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    zone.classList.add('dragover');
+  });
+
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  zone.addEventListener('click', e => {
+    if (e.target === zone || e.target.tagName === 'H3' || e.target.tagName === 'P' || e.target.classList.contains('upload-icon-large')) {
+      document.getElementById('fileInput').click();
+    }
+  });
+
+  document.getElementById('fileInput').addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.type.match(/image\/(jpeg|jpg|png)/)) {
+      showError('Please upload a valid JPG or PNG image.');
+      return;
+    }
+
+    selectedFile = file;
+    hideError();
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+
+    document.getElementById('previewName').textContent = file.name;
+    document.getElementById('previewSize').textContent = formatBytes(file.size);
+    document.getElementById('previewSection').style.display = 'block';
+    document.getElementById('btnAnalyze').style.display = 'block';
+    document.getElementById('resultsSection').style.display = 'none';
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  async function analyze() {
+    if (!selectedFile) return;
+
+    const btn = document.getElementById('btnAnalyze');
+    const overlay = document.getElementById('loadingOverlay');
+
+    btn.classList.add('loading');
+    btn.textContent = 'Processing...';
+    overlay.classList.add('show');
+    hideError();
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (!data.success) {
+        showError(data.error || 'An unknown error occurred.');
+        return;
+      }
+
+      displayResults(data);
+
+    } catch (err) {
+      showError('Server connection failed: ' + err.message);
+    } finally {
+      btn.classList.remove('loading');
+      btn.textContent = 'Run Another Test';
+      overlay.classList.remove('show');
+    }
+  }
+
+  function displayResults(data) {
+    document.getElementById('imgOriginal').src = 'data:image/jpeg;base64,' + data.images.original;
+    document.getElementById('imgPreprocessed').src = 'data:image/jpeg;base64,' + data.images.preprocessed;
+
+    const p = data.prediction;
+    document.getElementById('predIcon').textContent = p.icon;
+    document.getElementById('predClass').textContent = p.class_display;
+    document.getElementById('predAdvice').textContent = p.advice;
+    document.getElementById('confPct').textContent = p.percentage + '%';
+
+    const fill = document.getElementById('confFill');
+    fill.style.width = '0%';
+    setTimeout(() => { fill.style.width = p.percentage + '%'; }, 100);
+
+    const list = document.getElementById('topPredsList');
+    list.innerHTML = '';
+    data.top_predictions.forEach((pred, i) => {
+      const row = document.createElement('div');
+      row.className = 'pred-item' + (i === 0 ? ' top-rank' : '');
+      row.innerHTML = `
+        <div class="pred-name">${pred.class_display}</div>
+        <div class="pred-bar-wrap">
+          <div class="pred-bar-fill" style="width:0%" data-width="${pred.percentage}"></div>
+        </div>
+        <div class="pred-pct">${pred.percentage}%</div>
+      `;
+      list.appendChild(row);
+    });
+
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    setTimeout(() => {
+      document.querySelectorAll('.pred-bar-fill').forEach(el => {
+        el.style.width = el.dataset.width + '%';
+      });
+    }, 150);
+  }
+
+  function clearAll() {
+    selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('previewSection').style.display = 'none';
+    document.getElementById('btnAnalyze').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+    hideError();
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.innerHTML = '⚠️ ' + msg;
+    box.style.display = 'flex';
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').style.display = 'none';
+  }
+</script>
+</body>
+</html>

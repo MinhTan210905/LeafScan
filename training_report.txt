@@ -1,0 +1,22 @@
+=== Training Report ===
+                                             precision    recall  f1-score   support
+
+              Pepper__bell___Bacterial_spot     0.0000    0.0000    0.0000       199
+                     Pepper__bell___healthy     0.0000    0.0000    0.0000       295
+                      Potato___Early_blight     0.0000    0.0000    0.0000       200
+                       Potato___Late_blight     0.0000    0.0000    0.0000       200
+                           Potato___healthy     0.0000    0.0000    0.0000        30
+                      Tomato_Bacterial_spot     0.0000    0.0000    0.0000       425
+                        Tomato_Early_blight     0.0000    0.0000    0.0000       200
+                         Tomato_Late_blight     0.0000    0.0000    0.0000       381
+                           Tomato_Leaf_Mold     0.0000    0.0000    0.0000       190
+                  Tomato_Septoria_leaf_spot     0.0000    0.0000    0.0000       354
+Tomato_Spider_mites_Two_spotted_spider_mite     0.0000    0.0000    0.0000       335
+                        Tomato__Target_Spot     0.0000    0.0000    0.0000       280
+      Tomato__Tomato_YellowLeaf__Curl_Virus     0.1555    1.0000    0.2692       641
+                Tomato__Tomato_mosaic_virus     0.0000    0.0000    0.0000        74
+                             Tomato_healthy     0.0000    0.0000    0.0000       318
+
+                                   accuracy                         0.1555      4122
+                                  macro avg     0.0104    0.0667    0.0179      4122
+                               weighted avg     0.0242    0.1555    0.0419      4122

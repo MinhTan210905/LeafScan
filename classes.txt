@@ -1,0 +1,15 @@
+Ot_chuong_Dom_vi_khuan
+Ot_chuong_Khoe_manh
+Khoai_tay_Benh_dom_som
+Khoai_tay_Benh_dom_muon
+Khoai_tay_Khoe_manh
+Ca_chua_Dom_vi_khuan
+Ca_chua_Benh_dom_som
+Ca_chua_Benh_dom_muon
+Ca_chua_Benh_moc_la
+Ca_chua_Benh_dom_la_Septoria
+Ca_chua_Nhen_do_hai_cham
+Ca_chua_Benh_dom_muc_tieu
+Ca_chua_Virus_xoan_vang_la
+Ca_chua_Virus_kham_ca_chua
+Ca_chua_Khoe_manh
