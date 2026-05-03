@@ -1,105 +1,87 @@
-# 🌿 Leaf Classification using Deep Learning
+# 🌿 LeafScan Pro: AI-Powered Plant Disease Diagnostics (Hệ Thống Chẩn Đoán Bệnh Lá Cây Bằng AI)
 
-## 📌 Overview
-This project is a **mini Deep Learning application** for classifying plant leaves using a Convolutional Neural Network (CNN).
+*🇻🇳 Tiếng Việt bên dưới | 🇬🇧 English below*
+
+---
+
+## 🇻🇳 Tiếng Việt
+
+### 📌 Tổng Quan
+**LeafScan Pro** là một ứng dụng Deep Learning gọn nhẹ, sử dụng Mạng Nơ-ron Tích chập (CNN) để phân loại và nhận diện các loại bệnh trên lá cây. Giao diện ứng dụng được thiết kế lại hoàn toàn theo phong cách **Premium Glassmorphism (kính mờ sang trọng)** để mang lại trải nghiệm người dùng hiện đại và đẳng cấp.
+
+Hệ thống bao gồm:
+- **Tiền xử lý ảnh (Image Preprocessing):** Sử dụng OpenCV để xử lý nhiễu, tăng độ tương phản (CLAHE) và làm nét ảnh.
+- **Phân vùng lá (Leaf Segmentation):** Sử dụng thuật toán GrabCut để tách nền và chỉ lấy phần lá.
+- **Mô hình CNN (Deep Learning):** Xây dựng bằng TensorFlow/Keras để huấn luyện nhận diện bệnh.
+- **Giao diện Web (Flask):** UI hiện đại, hiệu ứng mượt mà.
+
+### 🚀 Tính Năng Chính
+- 📷 Nhận diện bệnh dựa trên ảnh chụp lá cây thực tế.
+- 🌱 Cung cấp cái nhìn trực quan: hiển thị song song ảnh gốc và ảnh sau khi được tiền xử lý.
+- 🧠 Đánh giá độ tin cậy (Confidence Score) cho top 5 dự đoán có khả năng nhất.
+- 💅 Chế độ Dark Mode với hiệu ứng đổ bóng kính chuyên nghiệp.
+
+### ⚙️ Cài Đặt & Khởi Chạy
+1. Cài đặt các thư viện cần thiết:
+   ```bash
+   pip install tensorflow opencv-python numpy pandas scikit-learn flask
+   ```
+2. Khởi chạy ứng dụng Web:
+   ```bash
+   python leaf_app.py
+   ```
+3. Truy cập vào trình duyệt web tại địa chỉ: `http://localhost:5000`
+
+---
+
+## 🇬🇧 English
+
+### 📌 Overview
+**LeafScan Pro** is a Deep Learning application that utilizes a Convolutional Neural Network (CNN) to classify and identify plant leaf diseases. The application features a **Premium Glassmorphism UI** for a modern and professional user experience.
 
 The system includes:
-- Image preprocessing using OpenCV
-- Dataset loading and labeling
-- CNN model built with TensorFlow/Keras
-- Training, evaluation, and reporting
+- **Image Preprocessing:** Uses OpenCV for noise reduction, contrast enhancement (CLAHE), and sharpening.
+- **Leaf Segmentation:** Employs the GrabCut algorithm for background removal.
+- **CNN Model:** Built with TensorFlow/Keras for disease classification.
+- **Web Interface (Flask):** Modern, responsive, and intuitive UI.
+
+### 🚀 Core Features
+- 📷 Accurate disease recognition from real-world leaf images.
+- 🌱 Side-by-side comparison of original and preprocessed (segmented & sharpened) images.
+- 🧠 Displays Confidence Scores for the top 5 most likely predictions.
+- 💅 Premium Dark Mode Glassmorphism aesthetic.
+
+### ⚙️ Installation & Run
+1. Install the required dependencies:
+   ```bash
+   pip install tensorflow opencv-python numpy pandas scikit-learn flask
+   ```
+2. Launch the web application:
+   ```bash
+   python leaf_app.py
+   ```
+3. Open your browser and navigate to: `http://localhost:5000`
 
 ---
 
-## 🚀 Features
-
-- 📷 Image preprocessing (resize, noise reduction, CLAHE, sharpening)
-- 🌱 Leaf segmentation using GrabCut (OpenCV)
-- 🧠 CNN model for classification
-- 📊 Training metrics saved (CSV)
-- 📁 Model + class labels exported
-- 📄 Classification report (precision, recall, f1-score)
-
----
-
-## 🧠 Model Architecture
-
-- Conv2D → ReLU → MaxPooling
-- Conv2D → ReLU → MaxPooling
-- Conv2D → ReLU → MaxPooling
-- Flatten → Dense → Output
-
-Supports:
-- ✅ Binary classification (sigmoid)
-- ✅ Multi-class classification (softmax)
-
----
+## 🧠 Model Architecture & Pipeline
+- **Input:** 128x128 RGB Image
+- **Layers:** Conv2D → ReLU → MaxPooling (3 Blocks) → Flatten → Dense → Output (Softmax)
+- **Pipeline:** Resize → GrabCut (Segmentation) → Gaussian Blur → Sharpening Filter → CLAHE (Contrast) → Normalize (0-1).
 
 ## 📂 Project Structure
+```text
 HM_XLAS/
 │
-├── data/
-│ ├── train/
-│ └── val/
-│
-├── leaf_model.h5
-├── leaf_classes.json
-├── training_metrics.csv
-├── training_report.txt
-│
-├── main.py
-└── README.md
+├── data/ (train/val/test images)
+├── templates/
+│   └── index.html (Premium Glassmorphism UI)
+├── leaf_model.h5 (Trained Model Weights)
+├── leaf_classes.json (Class labels map)
+├── leaf_app.py (Flask Web Application)
+└── train_ml.py (Training Script)
+```
 
-
----
-
-## ⚙️ Installation
-
--bash
-pip install tensorflow opencv-python numpy pandas scikit-learn
-
-▶️ Run Project
-python main.py 
-
-📊 Output Files
-After training, the system generates:
-
-File	Description
-leaf_model.h5	Trained model
-leaf_classes.json	Class labels
-training_metrics.csv	Loss & accuracy per epoch
-training_report.txt	Classification report
-🖼️ Preprocessing Pipeline
-Resize image → (128x128)
-Leaf extraction (GrabCut)
-Gaussian blur
-Sharpen filter
-CLAHE (contrast enhancement)
-Normalize (0 → 1)
-📈 Example Results
-Model Accuracy: ~XX% (update after training)
-Supports real-time inference after training
-🧪 Technologies Used
-Python
-TensorFlow / Keras
-OpenCV
-NumPy / Pandas
-Scikit-learn
-🎯 Future Improvements
-Data augmentation
-Transfer Learning (ResNet, MobileNet)
-Deploy as API (Flask/FastAPI)
-Build UI for prediction
-👨‍💻 Author
-
-Đinh Tin
-
-GitHub: https://github.com/Tindinhh
-LinkedIn: https://www.linkedin.com/in/tinn-đinh-3523711ab/
-⭐ Notes
-
-This is a mini project developed as part of my learning journey in:
-
-Machine Learning
-Deep Learning
-Computer Vision
+## 👨‍💻 Author
+**Minh Tan**
+- GitHub: [MinhTan210905](https://github.com/MinhTan210905)
