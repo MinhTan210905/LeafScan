@@ -160,7 +160,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .result ul li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; background: var(--leaf); border-radius: 50%; }
 .others li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
 
-.samples .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+.samples .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; margin-top: 14px; }
 .sample { font: inherit; font-size: 14px; line-height: 1.4; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .sample img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; margin-bottom: 6px; }
 .sample:hover img, .sample[aria-pressed="true"] img { outline: 3px solid var(--accent); }
