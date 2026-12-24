@@ -1,0 +1,77 @@
+{
+ "Pepper__bell___Bacterial_spot": {
+  "crop": "Ớt chuông", "name": "Đốm vi khuẩn", "en": "Bacterial spot",
+  "signs": "Đốm tròn nhỏ màu nâu, dưới khoảng 3 mm, thường không có quầng vàng.",
+  "actions": ["Ngắt bỏ lá bệnh, đừng chạm vào cây khi lá còn ướt.", "Tưới ở gốc và giữ tán thoáng để lá mau khô.", "Vụ sau dùng hạt giống sạch, đổi chỗ trồng."]
+ },
+ "Pepper__bell___healthy": {
+  "crop": "Ớt chuông", "name": "Khỏe mạnh", "en": "Healthy", "healthy": true,
+  "signs": "Lá giống nhóm lá khỏe mà mô hình đã học.",
+  "actions": ["Cứ chăm như hiện tại.", "Thỉnh thoảng xem lá già ở gốc, nhiều bệnh bắt đầu từ đó."]
+ },
+ "Potato___Early_blight": {
+  "crop": "Khoai tây", "name": "Đốm vòng (úa sớm)", "en": "Early blight",
+  "signs": "Đốm nâu đen có vòng đồng tâm như bia bắn, hay viền vàng, bắt đầu từ lá già phía dưới.",
+  "actions": ["Giữ cây khỏe, bón đạm cân đối.", "Tránh tưới phun lên lá.", "Vụ sau đừng trồng lại trên đất vừa trồng khoai tây hoặc cà chua."]
+ },
+ "Potato___Late_blight": {
+  "crop": "Khoai tây", "name": "Mốc sương (úa muộn)", "en": "Late blight",
+  "signs": "Mảng xanh tái rồi nâu đen, lan rất nhanh khi trời mát và ẩm. Mặt dưới lá có thể có mốc trắng.",
+  "actions": ["Bệnh lan nhanh, nên hỏi cán bộ khuyến nông sớm về thuốc phòng.", "Vun đất kín củ, tiêu hủy cây mọc sót và đống khoai loại bỏ.", "Vụ sau dùng củ giống sạch bệnh."]
+ },
+ "Potato___healthy": {
+  "crop": "Khoai tây", "name": "Khỏe mạnh", "en": "Healthy", "healthy": true,
+  "signs": "Lá giống nhóm lá khỏe mà mô hình đã học.",
+  "actions": ["Cứ chăm như hiện tại.", "Trời mát và ẩm kéo dài thì xem lá thường hơn để kịp thấy mốc sương."]
+ },
+ "Tomato_Bacterial_spot": {
+  "crop": "Cà chua", "name": "Đốm vi khuẩn", "en": "Bacterial spot",
+  "signs": "Đốm tròn nhỏ màu nâu có quầng vàng, giữa đốm hay rụng thành lỗ, không có vòng đồng tâm.",
+  "actions": ["Ngắt bỏ lá bệnh, đừng chạm vào cây khi lá còn ướt.", "Tưới ở gốc, cắm cọc và giãn cây cho thoáng.", "Đổi chỗ trồng 3 đến 4 năm, tránh đất vừa trồng cà chua, ớt, khoai tây."]
+ },
+ "Tomato_Early_blight": {
+  "crop": "Cà chua", "name": "Đốm vòng (úa sớm)", "en": "Early blight",
+  "signs": "Đốm nâu đen trên lá già, lớn dần thành nhiều vòng đồng tâm, quanh đốm hay bị vàng.",
+  "actions": ["Giữ lá khô: tưới nhỏ giọt, giãn cây, cắm cọc.", "Dọn cỏ và tàn dư sau vụ.", "Đổi cây trồng ít nhất hai năm."]
+ },
+ "Tomato_Late_blight": {
+  "crop": "Cà chua", "name": "Mốc sương (úa muộn)", "en": "Late blight",
+  "signs": "Mảng lớn màu xanh ô liu đến nâu, viền vàng hoặc sũng nước. Khi ẩm, mặt dưới có mốc trắng, thân và cuống lá có vết nâu đen.",
+  "actions": ["Bệnh lan nhanh, nên hỏi cán bộ khuyến nông sớm về thuốc phòng.", "Xem ngay các cây bên cạnh, cả khoai tây gần đó.", "Giữ lá khô, tưới ở gốc."]
+ },
+ "Tomato_Leaf_Mold": {
+  "crop": "Cà chua", "name": "Mốc lá", "en": "Leaf mold",
+  "signs": "Mặt trên có đốm vàng xanh nhạt, mặt dưới ngay chỗ đó có lớp mốc mịn màu ô liu.",
+  "actions": ["Giảm ẩm: thông gió nhà màng, giãn cây, tỉa bớt lá.", "Tưới ở gốc.", "Dọn sạch tàn dư, khử trùng cọc và dây buộc cuối vụ."]
+ },
+ "Tomato_Septoria_leaf_spot": {
+  "crop": "Cà chua", "name": "Đốm lá Septoria", "en": "Septoria leaf spot",
+  "signs": "Nhiều đốm tròn nhỏ, giữa xám, viền nâu sậm, có chấm đen li ti. Lá dưới bị trước.",
+  "actions": ["Tưới nhỏ giọt, giãn cây, cắm cọc để lá khô.", "Đừng làm vườn khi lá còn ướt.", "Dọn tàn dư và đổi cây trồng ít nhất hai năm."]
+ },
+ "Tomato_Spider_mites_Two_spotted_spider_mite": {
+  "crop": "Cà chua", "name": "Nhện đỏ hai chấm", "en": "Two-spotted spider mite",
+  "signs": "Lá lấm tấm vàng hoặc ánh đồng, mặt dưới có tơ mảnh và nhện li ti. Đây là nhện hại, không phải nấm bệnh.",
+  "actions": ["Xịt nước mạnh vào mặt dưới lá để rửa trôi nhện.", "Đừng để cây thiếu nước, bớt phân đạm.", "Tránh thuốc trừ sâu phổ rộng vì giết luôn bọ rùa và nhện bắt mồi."]
+ },
+ "Tomato__Target_Spot": {
+  "crop": "Cà chua", "name": "Đốm mục tiêu", "en": "Target spot",
+  "signs": "Đốm nâu sậm li ti lớn dần, giữa nâu nhạt đến xám, viền sậm. Nhiều đốm liền nhau làm rụng lá.",
+  "actions": ["Dọn cỏ, cây mọc sót và tàn dư.", "Dùng cây con sạch bệnh.", "Đổi sang cây không thuộc họ cà."]
+ },
+ "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+  "crop": "Cà chua", "name": "Virus xoăn vàng lá", "en": "Tomato yellow leaf curl virus",
+  "signs": "Lá non vàng ở mép và giữa các gân, nhăn và cuốn lại. Cây lùn, rụng hoa.",
+  "actions": ["Nhổ bỏ và tiêu hủy cây bệnh.", "Bọ phấn trắng truyền bệnh này: treo bẫy dính vàng, xem mặt dưới lá.", "Vụ sau chọn giống kháng và cây con sạch."]
+ },
+ "Tomato__Tomato_mosaic_virus": {
+  "crop": "Cà chua", "name": "Virus khảm", "en": "Tomato mosaic virus",
+  "signs": "Lá loang lổ xanh đậm xanh nhạt, cong, méo hoặc nhỏ lại. Cây vàng và lùn.",
+  "actions": ["Không có thuốc chữa, nhổ bỏ cây bệnh cả rễ.", "Rửa tay và dụng cụ, nhất là sau khi cầm thuốc lá.", "Vụ sau chọn giống kháng và hạt sạch."]
+ },
+ "Tomato_healthy": {
+  "crop": "Cà chua", "name": "Khỏe mạnh", "en": "Healthy", "healthy": true,
+  "signs": "Lá giống nhóm lá khỏe mà mô hình đã học.",
+  "actions": ["Cứ chăm như hiện tại.", "Thỉnh thoảng xem lá già ở gốc, nhiều bệnh bắt đầu từ đó."]
+ }
+}

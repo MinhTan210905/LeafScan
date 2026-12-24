@@ -1,172 +1,165 @@
-import os
-import json
-import numpy as np
-import cv2
-from flask import Flask, render_template, request, jsonify
-from werkzeug.utils import secure_filename
+import argparse
 import base64
+import json
+import os
+
+import cv2
+import numpy as np
 import tensorflow as tf
+from flask import Flask, jsonify, render_template, request
+
+from xlas import fit_square, preprocess, to_input
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
-app.config['UPLOAD_FOLDER'] = 'uploads'
-
-os.makedirs('uploads', exist_ok=True)
 
 # ========== CONFIG ==========
-IMG_SIZE = (128, 128)
-MODEL_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MIN_CONFIDENCE = 0.6    # dưới mức này thì báo là chưa chắc
+MIN_LEAF_AREA = 0.05    # vùng lá dưới 5% ảnh thì coi như không thấy lá
+
+
+def read_json(name, default=None):
+    path = os.path.join(BASE_DIR, name)
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
 
 # ========== LOAD MODEL ==========
 disease_model = None
-classes = []
+classes = read_json("leaf_classes.json", [])
+DISEASE_INFO = read_json("disease_info.json", {})
 
-def load_model_and_classes():
-    global disease_model, classes
+
+def load_model():
+    global disease_model
     try:
-        model_path = os.path.join(MODEL_DIR, "leaf_model.h5")
-        classes_path = os.path.join(MODEL_DIR, "leaf_classes.json")
-        disease_model = tf.keras.models.load_model(model_path)
-        with open(classes_path, "r", encoding="utf-8") as f:
-            classes = json.load(f)
-        print(f"[SUCCESS] Model loaded | Classes: {classes}")
+        disease_model = tf.keras.models.load_model(os.path.join(BASE_DIR, "leaf_model.h5"), compile=False)
+        print(f"[SUCCESS] Model loaded | {len(classes)} classes")
     except Exception as e:
         print(f"[ERROR] Load model error: {e}")
 
-# ========== PREPROCESS ==========
-def preprocess_image(img):
-    img_resized = cv2.resize(img, IMG_SIZE)
 
-    try:
-        mask = np.zeros(img_resized.shape[:2], np.uint8)
-        bgdModel = np.zeros((1, 65), np.float64)
-        fgdModel = np.zeros((1, 65), np.float64)
-        rect = (10, 10, IMG_SIZE[0] - 20, IMG_SIZE[1] - 20)
-        cv2.grabCut(img_resized, mask, rect, bgdModel, fgdModel, 5, cv2.GC_INIT_WITH_RECT)
-        mask2 = np.where((mask == 2) | (mask == 0), 0, 1).astype('uint8')
-        leaf = img_resized * mask2[:, :, np.newaxis]
-    except:
-        leaf = img_resized
+# ========== SỐ ĐO TRÊN TẬP TEST ==========
+def label_of(class_name):
+    """Potato___Late_blight -> Khoai tây, mốc sương (úa muộn)"""
+    info = DISEASE_INFO.get(class_name)
+    if not info:
+        return class_name
+    return f"{info['crop']}, {info['name'][0].lower()}{info['name'][1:]}"
 
-    leaf = cv2.GaussianBlur(leaf, (3, 3), 0)
-    sharpen_kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
-    leaf = cv2.filter2D(leaf, -1, sharpen_kernel)
 
-    lab = cv2.cvtColor(leaf, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
-    cl = clahe.apply(l)
-    lab_enh = cv2.merge((cl, a, b))
-    leaf = cv2.cvtColor(lab_enh, cv2.COLOR_LAB2BGR)
+def build_model_card():
+    """Lấy số từ test_results.json, không ghi cứng số nào vào trang."""
+    results = read_json("test_results.json")
+    if not results:
+        return None
+    test = results["test"]
+    rows = []
+    for i, name in enumerate(test["classes"]):
+        counts = test["confusion_matrix"][i]
+        total, right = sum(counts), counts[i]
+        others = [(n, j) for j, n in enumerate(counts) if j != i and n]
+        worst = max(others) if others else None
+        rows.append({
+            "label": label_of(name),
+            "right": right,
+            "total": total,
+            "percent": 100 * right / total if total else 0,
+            "confused": f"{label_of(test['classes'][worst[1]])} ({worst[0]})" if worst else "",
+        })
+    rows.sort(key=lambda r: r["percent"])
+    return {**results, "test": test, "rows": rows, "comparison": read_json("comparison.json")}
 
-    leaf_float = leaf.astype("float32") / 255.0
-    return leaf_float, leaf
 
-def img_to_base64(img_array):
-    """Convert numpy image to base64 string for frontend display"""
-    if img_array.dtype != np.uint8:
-        img_array = (img_array * 255).astype(np.uint8)
-    _, buffer = cv2.imencode('.jpg', img_array)
-    return base64.b64encode(buffer).decode('utf-8')
+@app.template_filter("vn")
+def vn_number(value, digits=0):
+    """1234.5 -> 1.234,5 theo cách viết số tiếng Việt"""
+    text = f"{value:,.{digits}f}"
+    return text.replace(",", " ").replace(".", ",").replace(" ", ".")
 
-# ========== DISEASE INFO ==========
-DISEASE_INFO = {
-    "healthy": {
-        "icon": "🌿",
-        "color": "#22c55e",
-        "advice": "Lá cây khỏe mạnh! Tiếp tục chăm sóc tốt.",
-        "severity": "Bình thường"
-    },
-    "default": {
-        "icon": "⚠️",
-        "color": "#f59e0b",
-        "advice": "Phát hiện bệnh. Hãy tham khảo chuyên gia nông nghiệp.",
-        "severity": "Cần xử lý"
-    }
-}
 
-def get_disease_info(class_name):
-    name_lower = class_name.lower()
-    if "healthy" in name_lower or "khoe" in name_lower:
-        return DISEASE_INFO["healthy"]
-    return DISEASE_INFO["default"]
+# ========== ẢNH ==========
+def to_data_url(img):
+    _, buffer = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    return "data:image/jpeg;base64," + base64.b64encode(buffer).decode('ascii')
+
+
+def error(message, status=400):
+    return jsonify({"success": False, "error": message}), status
+
 
 # ========== ROUTES ==========
 @app.route('/')
 def index():
-    return render_template('index.html', classes=classes)
+    return render_template('index.html', card=build_model_card(),
+                           samples=read_json("static/samples/samples.json", []),
+                           num_classes=len(classes))
+
 
 @app.route('/predict', methods=['POST'])
 def predict():
     if disease_model is None:
-        return jsonify({"success": False, "error": "Model chưa được load"}), 500
+        return error("Chưa nạp được mô hình. Xem lại file leaf_model.h5.", 500)
 
-    if 'file' not in request.files:
-        return jsonify({"success": False, "error": "Không có file"}), 400
+    file = request.files.get('file')
+    if file is None or file.filename == '':
+        return error("Bạn chưa chọn ảnh.")
 
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({"success": False, "error": "Chưa chọn file"}), 400
+    data = np.frombuffer(file.read(), np.uint8)
+    img = cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
+    if img is None:
+        return error("Không đọc được ảnh này. Thử một ảnh JPG hoặc PNG khác.")
 
     try:
-        file_bytes = np.frombuffer(file.read(), np.uint8)
-        img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+        original = fit_square(img)
+        mask, masked, enhanced = preprocess(original)
+        leaf_area = float((mask > 0).mean())
+        proba = disease_model.predict(to_input(enhanced)[np.newaxis], verbose=0)[0]
+    except Exception as e:
+        app.logger.exception("Predict error: %s", e)
+        return error("Có lỗi khi phân tích ảnh. Bạn thử lại nhé.", 500)
 
-        if img is None:
-            return jsonify({"success": False, "error": "Không đọc được ảnh"}), 400
-
-        # Original image (RGB for display)
-        img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-        original_b64 = img_to_base64(cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR))
-
-        # Preprocess
-        leaf_float, leaf_uint8 = preprocess_image(img)
-        preprocessed_b64 = img_to_base64(leaf_uint8)
-
-        # Predict
-        X = np.expand_dims(leaf_float, axis=0)
-        proba = disease_model.predict(X)[0]
-
-        pred_idx = int(np.argmax(proba))
-        pred_class = classes[pred_idx]
-        confidence = float(proba[pred_idx])
-
-        # Top predictions
-        top_indices = np.argsort(proba)[::-1][:min(5, len(classes))]
-        top_predictions = [
-            {
-                "class": classes[i],
-                "class_display": classes[i].replace("_", " ").title(),
-                "confidence": float(proba[i]),
-                "percentage": round(float(proba[i]) * 100, 2)
-            }
-            for i in top_indices
-        ]
-
-        disease_info = get_disease_info(pred_class)
-
-        return jsonify({
-            "success": True,
-            "prediction": {
-                "class": pred_class,
-                "class_display": pred_class.replace("_", " ").title(),
-                "confidence": confidence,
-                "percentage": round(confidence * 100, 2),
-                "icon": disease_info["icon"],
-                "color": disease_info["color"],
-                "advice": disease_info["advice"],
-                "severity": disease_info["severity"]
-            },
-            "top_predictions": top_predictions,
-            "images": {
-                "original": original_b64,
-                "preprocessed": preprocessed_b64
-            }
+    top_predictions = []
+    for i in np.argsort(proba)[::-1][:5]:
+        info = DISEASE_INFO.get(classes[i], {})
+        top_predictions.append({
+            "class": classes[i],
+            "crop": info.get("crop", ""),
+            "name": info.get("name", classes[i]),
+            "label": label_of(classes[i]),
+            "confidence": float(proba[i]),
         })
 
-    except Exception as e:
-        print(f"❌ Predict error: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+    best = top_predictions[0]
+    info = DISEASE_INFO.get(best["class"], {})
+    return jsonify({
+        "success": True,
+        "prediction": {
+            **best,
+            "en": info.get("en", ""),
+            "healthy": info.get("healthy", False),
+            "signs": info.get("signs", ""),
+            "actions": info.get("actions", []),
+            "uncertain": best["confidence"] < MIN_CONFIDENCE,
+            "no_leaf": leaf_area < MIN_LEAF_AREA,
+        },
+        "top_predictions": top_predictions,
+        "images": {
+            "original": to_data_url(original),
+            "mask": to_data_url(mask),
+            "masked": to_data_url(masked),
+            "enhanced": to_data_url(enhanced),
+        },
+    })
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return error("Ảnh nặng quá 16 MB. Bạn thu nhỏ rồi gửi lại nhé.", 413)
+
 
 @app.route('/health')
 def health():
@@ -174,15 +167,14 @@ def health():
         "status": "ok",
         "model_loaded": disease_model is not None,
         "num_classes": len(classes),
-        "classes": classes
     })
+
 
 # ========== RUN ==========
 if __name__ == '__main__':
-    load_model_and_classes()
-    print("\n" + "=" * 50)
-    print("LEAF DISEASE CLASSIFIER")
-    print("=" * 50)
-    print(f"http://localhost:5000")
-    print("=" * 50 + "\n")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    parser = argparse.ArgumentParser(description="Trang web LeafScan")
+    parser.add_argument("--lan", action="store_true", help="cho điện thoại cùng Wi-Fi mở được trang")
+    args = parser.parse_args()
+    load_model()
+    print("Mở http://localhost:5000" + (" hoặc địa chỉ IP của máy này, cổng 5000" if args.lan else ""))
+    app.run(host='0.0.0.0' if args.lan else '127.0.0.1', port=5000)
