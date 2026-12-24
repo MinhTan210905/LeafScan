@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 import taothemdata  # noqa: E402
 import xlas  # noqa: E402
 
-SAMPLES = os.path.join(ROOT, "static", "samples")
+SAMPLES = os.path.join(ROOT, "public", "static", "samples")
 
 
 def leaf_on_purple():
@@ -61,7 +61,6 @@ def test_noise_does_not_whiten_image():
 
 def test_app_predicts_sample_and_rejects_bad_file():
     import leaf_app
-    leaf_app.load_model()
     client = leaf_app.app.test_client()
     assert client.get("/").status_code == 200
 

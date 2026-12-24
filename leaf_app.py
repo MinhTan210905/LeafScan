@@ -5,12 +5,13 @@ import os
 
 import cv2
 import numpy as np
-import tensorflow as tf
+import onnxruntime as ort
 from flask import Flask, jsonify, render_template, request
 
 from xlas import fit_square, preprocess, to_input
 
-app = Flask(__name__)
+# public/static để Vercel phát thẳng CSS, JS, ảnh mà không phải chạy Python
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
 
 # ========== CONFIG ==========
@@ -34,12 +35,22 @@ DISEASE_INFO = read_json("disease_info.json", {})
 
 
 def load_model():
+    """leaf_model.onnx là leaf_model.h5 đổi định dạng (xuat_onnx.py), chạy không cần TensorFlow."""
     global disease_model
     try:
-        disease_model = tf.keras.models.load_model(os.path.join(BASE_DIR, "leaf_model.h5"), compile=False)
+        disease_model = ort.InferenceSession(os.path.join(BASE_DIR, "leaf_model.onnx"),
+                                             providers=["CPUExecutionProvider"])
         print(f"[SUCCESS] Model loaded | {len(classes)} classes")
     except Exception as e:
         print(f"[ERROR] Load model error: {e}")
+
+
+def predict_proba(leaf):
+    x = to_input(leaf)[np.newaxis]
+    return disease_model.run(None, {disease_model.get_inputs()[0].name: x})[0][0]
+
+
+load_model()
 
 
 # ========== SỐ ĐO TRÊN TẬP TEST ==========
@@ -95,14 +106,14 @@ def error(message, status=400):
 @app.route('/')
 def index():
     return render_template('index.html', card=build_model_card(),
-                           samples=read_json("static/samples/samples.json", []),
+                           samples=read_json("samples.json", []),
                            num_classes=len(classes))
 
 
 @app.route('/predict', methods=['POST'])
 def predict():
     if disease_model is None:
-        return error("Chưa nạp được mô hình. Xem lại file leaf_model.h5.", 500)
+        return error("Chưa nạp được mô hình. Xem lại file leaf_model.onnx.", 500)
 
     file = request.files.get('file')
     if file is None or file.filename == '':
@@ -117,7 +128,7 @@ def predict():
         original = fit_square(img)
         mask, masked, enhanced = preprocess(original)
         leaf_area = float((mask > 0).mean())
-        proba = disease_model.predict(to_input(enhanced)[np.newaxis], verbose=0)[0]
+        proba = predict_proba(enhanced)
     except Exception as e:
         app.logger.exception("Predict error: %s", e)
         return error("Có lỗi khi phân tích ảnh. Bạn thử lại nhé.", 500)
@@ -175,6 +186,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Trang web LeafScan")
     parser.add_argument("--lan", action="store_true", help="cho điện thoại cùng Wi-Fi mở được trang")
     args = parser.parse_args()
-    load_model()
     print("Mở http://localhost:5000" + (" hoặc địa chỉ IP của máy này, cổng 5000" if args.lan else ""))
     app.run(host='0.0.0.0' if args.lan else '127.0.0.1', port=5000)

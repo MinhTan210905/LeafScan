@@ -1,0 +1,5 @@
+-r requirements.txt
+tensorflow
+tf2onnx
+pandas
+scikit-learn

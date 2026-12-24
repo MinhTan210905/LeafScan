@@ -90,12 +90,15 @@ async function analyze(file, sample = null) {
     const form = new FormData();
     form.append("file", await shrink(file), "la.jpg");
     const response = await fetch("/predict", { method: "POST", body: form });
-    const data = await response.json();
+    // Vercel chặn ảnh quá nặng trước khi tới Flask, lúc đó không có JSON trả về
+    const data = response.status === 413
+      ? { error: "Ảnh nặng quá. Bạn thu nhỏ rồi gửi lại nhé." }
+      : await response.json();
     if (data.success) showResult(data, sample ? sample.dataset.truth : "");
     else { hideResult(); showError(data.error); }
   } catch (e) {
     hideResult();
-    showError("Không gọi được máy chủ. Kiểm tra leaf_app.py còn chạy không.");
+    showError("Không gọi được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.");
   } finally {
     busy = false;
     $("scan").hidden = true;

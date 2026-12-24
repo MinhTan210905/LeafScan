@@ -13,7 +13,7 @@ Hệ thống bao gồm:
 - **Tiền xử lý ảnh (`xlas.py`):** Tách nền bằng ngưỡng màu HSV, tăng tương phản bằng CLAHE trên kênh L.
 - **Tăng cường dữ liệu (`taothemdata.py`):** 9 kỹ thuật, chỉ áp dụng cho hai lớp ít ảnh nhất.
 - **Mô hình CNN (`train_ml.py`):** Có hai bản, đều học từ đầu. `bao_cao` đúng kiến trúc trong báo cáo môn học. `cai_tien` thêm một khối tích chập, BatchNorm và lật xoay ảnh lúc huấn luyện.
-- **Giao diện Web (`leaf_app.py`):** Flask, chạy trên máy cá nhân.
+- **Giao diện Web (`leaf_app.py`):** Flask, chạy trên máy cá nhân hoặc trên Vercel. Web dùng `leaf_model.onnx`, bản đổi định dạng của `leaf_model.h5`, nên không cần cài TensorFlow.
 
 ### 📊 Kết Quả
 Đo trên 2.076 ảnh test không dùng lúc huấn luyện:
@@ -51,10 +51,12 @@ Muốn mở bằng điện thoại cùng Wi-Fi thì chạy `python leaf_app.py -
 ### 🔁 Huấn Luyện Lại
 Tải bộ ảnh [PlantVillage trên Kaggle](https://www.kaggle.com/datasets/emmarex/plantdisease), chia thành `data/train`, `data/val`, `data/test` (70/20/10), mỗi lớp một thư mục. Sau đó chạy lần lượt:
 ```bash
+pip install -r requirements-train.txt
 python xlas.py --data data --out data_xu_ly
 python taothemdata.py --train data_xu_ly/train
 python train_ml.py --data data_xu_ly --model bao_cao
 python train_ml.py --data data_xu_ly --model cai_tien
+python xuat_onnx.py
 python so_sanh.py --data data_xu_ly
 ```
 
@@ -69,7 +71,7 @@ The system includes:
 - **Image Preprocessing (`xlas.py`):** Background removal with HSV thresholds, CLAHE on the L channel.
 - **Data Augmentation (`taothemdata.py`):** 9 techniques, applied only to the two smallest classes.
 - **CNN Model (`train_ml.py`):** Two versions, both trained from scratch. `bao_cao` is the architecture in the course report. `cai_tien` adds one convolutional block, BatchNorm, and random flips and rotations during training.
-- **Web Interface (`leaf_app.py`):** Flask, runs on your own machine.
+- **Web Interface (`leaf_app.py`):** Flask, runs on your own machine or on Vercel. It uses `leaf_model.onnx`, converted from `leaf_model.h5`, so TensorFlow is not needed.
 
 ### 📊 Results
 Measured on 2,076 test images that were not used for training:
@@ -120,13 +122,17 @@ LeafScan/
 ├── taothemdata.py (Data augmentation)
 ├── train_ml.py (Training and test evaluation)
 ├── so_sanh.py (Comparison with VGG16 and MobileNetV2)
+├── xuat_onnx.py (Converts leaf_model.h5 to leaf_model.onnx for the web app)
 ├── leaf_app.py (Flask Web Application)
-├── templates/ and static/ (Web UI)
+├── app.py, vercel.json (Vercel entry point and settings)
+├── templates/ and public/static/ (Web UI)
 ├── disease_info.json (Signs and next steps for each class)
 ├── leaf_model.h5 (Trained Model Weights, cai_tien)
+├── leaf_model.onnx (Same model, used by the web app)
 ├── bao_cao/ (Weights and results of the model in the course report)
 ├── leaf_classes.json (Class labels map)
 ├── training_metrics.csv, training_report.txt, test_results.json, comparison.json (Results)
+├── requirements.txt (Web app), requirements-train.txt (Training)
 └── tests/ (python -m pytest tests)
 ```
 
